@@ -1,0 +1,38 @@
+# This repo is SOURCE ONLY. Everything below is built locally or is private and
+# must never be committed.
+
+# --- Wine prefixes: contain the game binaries + your Steam credentials/tokens ---
+prefix/
+prefix-gptk/
+*.prefix/
+
+# --- build artifacts / self-built toolchain / upstream sources ---
+build/
+dist/
+src/
+x86deps/
+
+# --- compiled outputs ---
+*.dll
+*.exe
+*.dylib
+*.so
+*.o
+*.a
+*.obj
+
+# --- Steam credentials & account state (defensive: never commit these) ---
+config.vdf
+loginusers.vdf
+localconfig.vdf
+ssfn*
+*.ConnectCache
+**/userdata/
+
+# --- logs / scratch ---
+*.log
+*.stderr.log
+*.bak
+
+# --- macOS ---
+.DS_Store
