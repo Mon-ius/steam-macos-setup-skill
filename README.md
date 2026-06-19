@@ -54,6 +54,7 @@ GPTK's Wine where D3DMetal actually drives the GPU.
 scripts/                     the pipeline + fixes (self-locating; set STEAM_MACOS_ROOT to override)
   build-x86deps.sh           build x86_64 deps from source (Homebrew ships arm64 only)
   build-wine.sh              build Wine 11 (the Steam-client Wine)
+  extract-gptk-redist.sh     extract D3DMetal from your own GPTK DMG -> dist/gptk-redist (git-ignored)
   overlay-d3dmetal.sh        overlay GPTK v4 beta D3DMetal onto the built Wine
   install-steam.sh           install the Steam client into the prefix
   launch-steam.sh            launch Steam with the CEF / in-process-GPU / rasterizer fixes
@@ -122,8 +123,13 @@ redist); the **Evaluation environment** image provides GPTK's own Wine for the g
 ```bash
 bash scripts/build-x86deps.sh        # x86_64 dependencies from source
 bash scripts/build-wine.sh           # Wine 11
-bash scripts/overlay-d3dmetal.sh     # overlay GPTK v4 beta D3DMetal
+bash scripts/extract-gptk-redist.sh  # pull D3DMetal out of YOUR licensed GPTK DMG -> dist/ (git-ignored)
+bash scripts/overlay-d3dmetal.sh     # overlay GPTK v4 beta D3DMetal onto Wine 11
 ```
+> `extract-gptk-redist.sh` mounts your own `Game_Porting_Toolkit_4.0_beta_1.dmg` (download
+> from Apple, see [above](#getting-the-gptk-v4-beta-download-from-apple--not-redistributed-here)),
+> verifies its SHA-256, and copies just the D3DMetal redist into the git-ignored `dist/gptk-redist/`.
+> Apple's proprietary files stay on your machine — they are never committed.
 
 ### Phase B — Steam client
 ```bash
