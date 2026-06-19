@@ -92,6 +92,28 @@ the repo root):
 export STEAM_MACOS_ROOT="$HOME/steam-macos"
 ```
 
+### Getting the GPTK v4 beta (download from Apple — not redistributed here)
+
+GPTK is Apple's proprietary software; its license prohibits redistribution, so it is **not**
+included in this repo. Download both disk images yourself from
+**[Apple Developer → Game Porting Toolkit](https://developer.apple.com/games/game-porting-toolkit/)**
+(requires a free Apple Developer account), then verify you have the exact beta this project
+was built against:
+
+| File | Size | SHA-256 |
+| ---- | ---- | ------- |
+| `Game_Porting_Toolkit_4.0_beta_1.dmg` | 100 MB | `db2ad97ae9f3d066bf3873cf4889396b2bf3fcf17d30d6f0daa2fb5c21bc47d7` |
+| `Evaluation_environment_for_Windows_games_4.0_beta_1.dmg` | 25 MB | `4272f3bf08a62138dc6c8c4d421b8b165f8e08d52f64f45cb87cdd9acec6c4ba` |
+
+```bash
+# verify your own downloads match the beta used here
+shasum -a 256 ~/Downloads/Game_Porting_Toolkit_4.0_beta_1.dmg \
+              ~/Downloads/Evaluation_environment_for_Windows_games_4.0_beta_1.dmg
+```
+
+`overlay-d3dmetal.sh` consumes the **Game Porting Toolkit** image (D3DMetal + Windows DLL
+redist); the **Evaluation environment** image provides GPTK's own Wine for the game side.
+
 ---
 
 ## Quick start
