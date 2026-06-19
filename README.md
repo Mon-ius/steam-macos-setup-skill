@@ -67,6 +67,8 @@ scripts/                     the pipeline + fixes (self-locating; set STEAM_MACO
   steam_shim_core.c          the shim core + RUNTIME half of the mouse fix (WM_POINTER subclass)
   ...                        plus diagnostic scripts kept as a research log
 tools/                       capwin.c, pthread_setname_shim.c (small native helpers)
+vendor/gptk-redist/          Apple's GPTK D3DMetal redist, bundled NON-COMMERCIALLY under
+                             Apple's GPTK SLA (NOT MIT) -- see vendor/gptk-redist/NOTICE.md
 .claude/skills/gptk-steam-game/SKILL.md   the full runbook as an installable Claude Code skill
 ```
 
@@ -79,8 +81,10 @@ tools/                       capwin.c, pthread_setname_shim.c (small native help
 
 - Apple Silicon Mac (built/tested on **M4, macOS 26**).
 - **Xcode Command Line Tools**, Rosetta 2.
-- **Apple Game Porting Toolkit v4 beta** (download from Apple Developer — *not*
-  redistributed here).
+- **Apple Game Porting Toolkit v4 beta** — the D3DMetal redist is **bundled** under
+  [`vendor/gptk-redist/`](vendor/gptk-redist/NOTICE.md) for **non-commercial use** (Apple's
+  GPTK SLA permits redistributing the Redistributables non-commercially). For **commercial**
+  use, download it yourself from Apple instead (see below).
 - `x86_64-w64-mingw32-gcc` (mingw-w64) to build the shim/helpers.
 - For the game side: GPTK's own Wine (ships as a Homebrew cask / inside
   `Game Porting Toolkit.app`).
@@ -93,27 +97,33 @@ the repo root):
 export STEAM_MACOS_ROOT="$HOME/steam-macos"
 ```
 
-### Getting the GPTK v4 beta (download from Apple — not redistributed here)
+### The GPTK D3DMetal redist (bundled, non-commercial — or download your own)
 
-GPTK is Apple's proprietary software; its license prohibits redistribution, so it is **not**
-included in this repo. Download both disk images yourself from
-**[Apple Developer → Game Porting Toolkit](https://developer.apple.com/games/game-porting-toolkit/)**
-(requires a free Apple Developer account), then verify you have the exact beta this project
-was built against:
+The D3DMetal redistributables that `overlay-d3dmetal.sh` needs are **bundled** in this repo
+under [`vendor/gptk-redist/`](vendor/gptk-redist/NOTICE.md). Apple's **GPTK Software License
+Agreement (§2A/§2C)** explicitly permits redistributing the `/redist` Redistributables and
+the `D3DMetal.framework` *separately from the bundle* — **provided it is non-commercial and
+all of Apple's notices travel with the files** (they do: `Apple-GPTK-SLA.txt`,
+`Acknowledgements.txt`). These files are **© Apple Inc.**, are **not** covered by this repo's
+MIT license, and may be used **non-commercially only**.
+
+- **Non-commercial use:** nothing to download — `overlay-d3dmetal.sh` uses `vendor/gptk-redist/`
+  automatically.
+- **Commercial use (or to use a newer beta):** do **not** use the bundled copy. Download
+  GPTK yourself from
+  **[Apple Developer → Game Porting Toolkit](https://developer.apple.com/games/game-porting-toolkit/)**
+  under your own license and run `scripts/extract-gptk-redist.sh` (it populates the
+  git-ignored `dist/gptk-redist/`, which `overlay-d3dmetal.sh` prefers over the bundled copy).
+
+SHA-256 of the beta this was built against (verify your own download):
 
 | File | Size | SHA-256 |
 | ---- | ---- | ------- |
 | `Game_Porting_Toolkit_4.0_beta_1.dmg` | 100 MB | `db2ad97ae9f3d066bf3873cf4889396b2bf3fcf17d30d6f0daa2fb5c21bc47d7` |
 | `Evaluation_environment_for_Windows_games_4.0_beta_1.dmg` | 25 MB | `4272f3bf08a62138dc6c8c4d421b8b165f8e08d52f64f45cb87cdd9acec6c4ba` |
 
-```bash
-# verify your own downloads match the beta used here
-shasum -a 256 ~/Downloads/Game_Porting_Toolkit_4.0_beta_1.dmg \
-              ~/Downloads/Evaluation_environment_for_Windows_games_4.0_beta_1.dmg
-```
-
-`overlay-d3dmetal.sh` consumes the **Game Porting Toolkit** image (D3DMetal + Windows DLL
-redist); the **Evaluation environment** image provides GPTK's own Wine for the game side.
+The game-side **GPTK Wine** still comes from the *Evaluation environment* image / Homebrew
+cask (see the skill's Phase C) — only the D3DMetal redist is vendored here.
 
 ---
 
@@ -123,13 +133,13 @@ redist); the **Evaluation environment** image provides GPTK's own Wine for the g
 ```bash
 bash scripts/build-x86deps.sh        # x86_64 dependencies from source
 bash scripts/build-wine.sh           # Wine 11
-bash scripts/extract-gptk-redist.sh  # pull D3DMetal out of YOUR licensed GPTK DMG -> dist/ (git-ignored)
+# (commercial use only) bash scripts/extract-gptk-redist.sh   # use YOUR own GPTK DMG instead of the bundled redist
 bash scripts/overlay-d3dmetal.sh     # overlay GPTK v4 beta D3DMetal onto Wine 11
 ```
-> `extract-gptk-redist.sh` mounts your own `Game_Porting_Toolkit_4.0_beta_1.dmg` (download
-> from Apple, see [above](#getting-the-gptk-v4-beta-download-from-apple--not-redistributed-here)),
-> verifies its SHA-256, and copies just the D3DMetal redist into the git-ignored `dist/gptk-redist/`.
-> Apple's proprietary files stay on your machine — they are never committed.
+> For **non-commercial** use the bundled `vendor/gptk-redist/` is used automatically — skip the
+> extract step. For **commercial** use, run `scripts/extract-gptk-redist.sh` first; it mounts your
+> own `Game_Porting_Toolkit_4.0_beta_1.dmg`, verifies its SHA-256, and copies the D3DMetal redist
+> into the git-ignored `dist/gptk-redist/` (which `overlay-d3dmetal.sh` prefers over the bundle).
 
 ### Phase B — Steam client
 ```bash
@@ -205,4 +215,14 @@ hard constraints, the fixes above, verification steps, and the dead-ends already
 
 ## License
 
-[MIT](LICENSE).
+The scripts, documentation, and the Claude Code skill in this repository are licensed under
+the **[MIT License](LICENSE)** — © 2026 Mon-ius.
+
+**Exception — `vendor/gptk-redist/`:** those files are **© Apple Inc.** (plus the bundled
+third-party components listed in their `Acknowledgements.txt`) and are **not** MIT-licensed.
+They are redistributed under the **Apple Game Porting Toolkit Software License Agreement**
+([`vendor/gptk-redist/Apple-GPTK-SLA.txt`](vendor/gptk-redist/Apple-GPTK-SLA.txt)), which
+permits redistribution of the Redistributables/Framework **for non-commercial purposes only**,
+with all Apple notices reproduced. See [`vendor/gptk-redist/NOTICE.md`](vendor/gptk-redist/NOTICE.md).
+For commercial use, obtain GPTK directly from Apple. Not affiliated with or endorsed by Apple;
+files will be removed on Apple's request.

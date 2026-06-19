@@ -21,7 +21,14 @@ set -euo pipefail
 
 ROOT="${STEAM_MACOS_ROOT:-$(cd "$(dirname "${BASH_SOURCE[0]:-$0}")/.." && pwd)}"
 DIST="$ROOT/dist/wine-gptk"
-REDIST="$ROOT/dist/gptk-redist"
+# Source of the GPTK D3DMetal redist, in priority order:
+#   1. $GPTK_REDIST                  (explicit override)
+#   2. dist/gptk-redist              (YOUR own copy, via scripts/extract-gptk-redist.sh -- use this
+#                                     for COMMERCIAL use, downloaded under your own Apple license)
+#   3. vendor/gptk-redist            (bundled in this repo, NON-COMMERCIAL only -- see its NOTICE.md)
+if [ -n "${GPTK_REDIST:-}" ]; then           REDIST="$GPTK_REDIST"
+elif [ -d "$ROOT/dist/gptk-redist/external" ]; then REDIST="$ROOT/dist/gptk-redist"
+else                                          REDIST="$ROOT/vendor/gptk-redist"; fi
 ULIB="$DIST/lib/wine/x86_64-unix"
 WLIB="$DIST/lib/wine/x86_64-windows"
 EXT="$DIST/lib/external"

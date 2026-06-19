@@ -2,11 +2,13 @@
 # Extract the D3DMetal redistributable from YOUR OWN licensed copy of Apple's
 # Game Porting Toolkit v4 beta DMG into dist/gptk-redist/ (which is .gitignore'd).
 #
-# WHY THIS EXISTS (and why the files are NOT vendored in the repo):
-#   GPTK is Apple proprietary software; its license forbids redistribution. So the
-#   D3DMetal.framework / libd3dshared.dylib / PE builtins are never committed here.
-#   Each user downloads the DMG from Apple Developer under their own license and runs
-#   this once; the bytes land in dist/ (ignored) and overlay-d3dmetal.sh consumes them.
+# WHEN TO USE THIS:
+#   This repo BUNDLES the redist under vendor/gptk-redist/ for NON-COMMERCIAL use (Apple's
+#   GPTK SLA permits that, with notices). overlay-d3dmetal.sh uses it automatically, so for
+#   non-commercial use you do NOT need this script.
+#   Use this script for COMMERCIAL use (or to use a newer beta): download GPTK from Apple
+#   Developer under your own license, run this once; the bytes land in dist/gptk-redist/
+#   (git-ignored) which overlay-d3dmetal.sh PREFERS over the bundled vendor/ copy.
 #
 # This mounts the DMG READ-ONLY, locates the needed items by name (layout-agnostic, so
 # it survives Apple shuffling internal paths between betas), copies them into the exact

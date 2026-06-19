@@ -1,5 +1,6 @@
-# This repo is SOURCE ONLY. Everything below is built locally or is private and
-# must never be committed.
+# This repo is source + docs + the skill, PLUS the non-commercial Apple GPTK
+# redistributables under vendor/gptk-redist/ (re-included at the bottom of this file).
+# Everything else below is built locally or is private and must never be committed.
 
 # --- Wine prefixes: contain the game binaries + your Steam credentials/tokens ---
 prefix/
@@ -36,3 +37,8 @@ ssfn*
 
 # --- macOS ---
 .DS_Store
+
+# --- vendored Apple GPTK Redistributables: committed on purpose (NON-COMMERCIAL,
+#     see vendor/gptk-redist/NOTICE.md). Re-include despite the *.dll/*.dylib/*.so rules. ---
+!vendor/gptk-redist/
+!vendor/gptk-redist/**
