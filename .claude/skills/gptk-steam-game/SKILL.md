@@ -158,8 +158,8 @@ bash scripts/build_pointer_fix.sh && bash scripts/build_steam_shim.sh
 - Game booted → `Player.log` at
   `prefix-gptk/drive_c/users/crossover/AppData/LocalLow/Odd Dreams Digital/Everything is Crab/Player.log`
   reaches the menu scene; `EnableMouseInPointer failed` must be **absent** after the fix.
-- Shim/DRM + mouse → `prefix-gptk/drive_c/steam_shim.log` shows `SteamInternal_SteamAPI_Init -> OK(0)`
-  and `WM_POINTER: subclassed game window`.
+- Shim/DRM + mouse → the game passes its Steamworks gate and reaches the menu instead of self-closing;
+  the cursor tracks and menu buttons respond. (The shim writes no log of its own — it's silent by design.)
 - "Does the cursor track / do buttons click?" → **AskUserQuestion**, with a discriminating fallback
   (launch `notepad` in the same Wine virtual desktop to isolate driver-vs-engine).
 

@@ -24,19 +24,6 @@ typedef uint64_t U64;
 static const U64 STEAMID = 76561197960265728ULL;
 static const U32 APPID   = 3526710u;
 
-/* ---- tiny diagnostic logger (writes C:\steam_shim.log so we can see what the game calls) ---- */
-static void shimlog(const char *msg) {
-    HANDLE h = CreateFileA("C:\\steam_shim.log", FILE_APPEND_DATA, FILE_SHARE_READ | FILE_SHARE_WRITE,
-                           NULL, OPEN_ALWAYS, FILE_ATTRIBUTE_NORMAL, NULL);
-    if (h == INVALID_HANDLE_VALUE) return;
-    SetFilePointer(h, 0, NULL, FILE_END);
-    DWORD wr; char buf[256]; int n = 0;
-    while (msg[n] && n < 250) { buf[n] = msg[n]; n++; }
-    buf[n++] = '\r'; buf[n++] = '\n';
-    WriteFile(h, buf, n, &wr, NULL);
-    CloseHandle(h);
-}
-
 /* One non-null dummy interface object handed back by every accessor. Flat methods never
  * dereference it -- it exists only so Steamworks.NET's "interface != IntPtr.Zero" checks pass. */
 static char g_iface[256];
@@ -44,9 +31,9 @@ static char g_iface[256];
 
 /* ---------------- bootstrap / lifecycle ---------------- */
 /* ESteamAPIInitResult: 0 = k_ESteamAPIInitResult_OK */
-EXPORT int  SteamInternal_SteamAPI_Init(const char *versions, void *outErrMsg) { shimlog("SteamInternal_SteamAPI_Init -> OK(0)"); if (versions) shimlog(versions); (void)outErrMsg; return 0; }
+EXPORT int  SteamInternal_SteamAPI_Init(const char *versions, void *outErrMsg) { (void)versions; (void)outErrMsg; return 0; }
 EXPORT int  SteamAPI_InitFlat(void *outErrMsg) { (void)outErrMsg; return 0; }
-EXPORT int  SteamAPI_Init(void) { shimlog("SteamAPI_Init(legacy) -> true"); return 1; } /* legacy bool API -> true */
+EXPORT int  SteamAPI_Init(void) { return 1; } /* legacy bool API -> true */
 EXPORT int  SteamAPI_InitSafe(void) { return 1; }
 EXPORT int  SteamAPI_RestartAppIfNecessary(U32 appid) { (void)appid; return 0; } /* never restart */
 EXPORT void SteamAPI_Shutdown(void) {}
@@ -210,7 +197,6 @@ static BOOL CALLBACK enum_cb(HWND h, LPARAM p) {
         int i = g_nhook;
         g_hooked[i] = h; g_orig[i] = orig;
         InterlockedIncrement(&g_nhook);
-        shimlog("WM_POINTER: subclassed game window");
     }
     return TRUE;
 }
@@ -225,7 +211,6 @@ BOOL WINAPI DllMain(HINSTANCE h, DWORD reason, LPVOID r) {
     (void)r;
     if (reason == DLL_PROCESS_ATTACH) {
         DisableThreadLibraryCalls(h);
-        shimlog("=== steam_api64 SHIM DllMain PROCESS_ATTACH ===");
         CreateThread(NULL, 0, pointer_hook_thread, NULL, 0, NULL);
     }
     return TRUE;
